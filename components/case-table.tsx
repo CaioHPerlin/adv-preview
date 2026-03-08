@@ -63,7 +63,7 @@ export function CaseTable({ cases, onEdit, onDelete }: CaseTableProps) {
               <TableHead className="font-semibold hidden md:table-cell">
                 Observações
               </TableHead>
-              <TableHead className="font-semibold text-right w-[100px]">
+              <TableHead className="font-semibold text-right w-25">
                 Ações
               </TableHead>
             </TableRow>
@@ -79,7 +79,7 @@ export function CaseTable({ cases, onEdit, onDelete }: CaseTableProps) {
                   {legalCase.processNumber}
                 </TableCell>
                 <TableCell>{legalCase.folderNumber}</TableCell>
-                <TableCell className="hidden md:table-cell max-w-[200px]">
+                <TableCell className="hidden md:table-cell max-w-50">
                   {legalCase.notes ? (
                     <Tooltip>
                       <TooltipTrigger asChild>
