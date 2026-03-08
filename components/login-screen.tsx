@@ -1,28 +1,28 @@
-"use client"
+"use client";
 
-import { useState } from "react"
-import { Scale } from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Scale } from "lucide-react";
+import { useState } from "react";
 
 interface LoginScreenProps {
-  onLogin: () => void
+  onLogin: () => void;
 }
 
 export function LoginScreen({ onLogin }: LoginScreenProps) {
-  const [email, setEmail] = useState("")
-  const [senha, setSenha] = useState("")
-  const [error, setError] = useState("")
+  const [email, setEmail] = useState("");
+  const [senha, setSenha] = useState("");
+  const [error, setError] = useState("");
 
   function handleSubmit(e: React.FormEvent) {
-    e.preventDefault()
+    e.preventDefault();
     if (!email || !senha) {
-      setError("Preencha todos os campos.")
-      return
+      setError("Preencha todos os campos.");
+      return;
     }
     // Frontend-only: accept any credentials
-    onLogin()
+    onLogin();
   }
 
   return (
@@ -33,7 +33,7 @@ export function LoginScreen({ onLogin }: LoginScreenProps) {
             <Scale className="h-6 w-6 text-primary-foreground" />
           </div>
           <h1 className="text-2xl font-semibold tracking-tight text-foreground text-balance text-center">
-            Perlin Adv
+            sistema genérico de processos
           </h1>
           <p className="text-sm text-muted-foreground">
             Entre com suas credenciais para acessar o sistema
@@ -49,8 +49,8 @@ export function LoginScreen({ onLogin }: LoginScreenProps) {
               placeholder="seu@email.com"
               value={email}
               onChange={(e) => {
-                setEmail(e.target.value)
-                setError("")
+                setEmail(e.target.value);
+                setError("");
               }}
               autoComplete="email"
             />
@@ -63,16 +63,14 @@ export function LoginScreen({ onLogin }: LoginScreenProps) {
               placeholder="Digite sua senha"
               value={senha}
               onChange={(e) => {
-                setSenha(e.target.value)
-                setError("")
+                setSenha(e.target.value);
+                setError("");
               }}
               autoComplete="current-password"
             />
           </div>
 
-          {error && (
-            <p className="text-sm text-destructive">{error}</p>
-          )}
+          {error && <p className="text-sm text-destructive">{error}</p>}
 
           <Button type="submit" className="w-full mt-2">
             Entrar
@@ -84,5 +82,5 @@ export function LoginScreen({ onLogin }: LoginScreenProps) {
         </p>
       </div>
     </div>
-  )
+  );
 }

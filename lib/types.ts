@@ -1,10 +1,10 @@
-export interface Processo {
-  id: string
-  nomeCliente: string
-  telefone: string
-  numeroProcesso: string
-  numeroPasta: string
-  observacoes: string
-  criadoEm: string
-  atualizadoEm: string
+export interface Case {
+  id: string;
+  clientName: string;
+  phone: string;
+  processNumber: string;
+  folderNumber: string;
+  notes: string;
+  createdAt: string;
+  updatedAt: string;
 }

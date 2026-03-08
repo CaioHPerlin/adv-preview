@@ -1,15 +1,5 @@
-"use client"
+"use client";
 
-import { Pencil, Trash2, FileText } from "lucide-react"
-import { Button } from "@/components/ui/button"
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -20,27 +10,33 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from "@/components/ui/alert-dialog"
+} from "@/components/ui/alert-dialog";
+import { Button } from "@/components/ui/button";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from "@/components/ui/tooltip"
-import type { Processo } from "@/lib/types"
+} from "@/components/ui/tooltip";
+import type { Case } from "@/lib/types";
+import { FileText, Pencil, Trash2 } from "lucide-react";
 
-interface ProcessosTableProps {
-  processos: Processo[]
-  onEdit: (processo: Processo) => void
-  onDelete: (id: string) => void
+interface CaseTableProps {
+  cases: Case[];
+  onEdit: (legalCase: Case) => void;
+  onDelete: (id: string) => void;
 }
 
-export function ProcessosTable({
-  processos,
-  onEdit,
-  onDelete,
-}: ProcessosTableProps) {
-  if (processos.length === 0) {
+export function CaseTable({ cases, onEdit, onDelete }: CaseTableProps) {
+  if (cases.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center rounded-lg border border-dashed bg-card py-16 px-4">
         <FileText className="h-10 w-10 text-muted-foreground/50 mb-3" />
@@ -51,7 +47,7 @@ export function ProcessosTable({
           Clique em "Novo Processo" para começar.
         </p>
       </div>
-    )
+    );
   }
 
   return (
@@ -64,34 +60,38 @@ export function ProcessosTable({
               <TableHead className="font-semibold">Telefone</TableHead>
               <TableHead className="font-semibold">N. do Processo</TableHead>
               <TableHead className="font-semibold">N. da Pasta</TableHead>
-              <TableHead className="font-semibold hidden md:table-cell">Observações</TableHead>
-              <TableHead className="font-semibold text-right w-[100px]">Ações</TableHead>
+              <TableHead className="font-semibold hidden md:table-cell">
+                Observações
+              </TableHead>
+              <TableHead className="font-semibold text-right w-[100px]">
+                Ações
+              </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
-            {processos.map((processo) => (
-              <TableRow key={processo.id}>
+            {cases.map((legalCase) => (
+              <TableRow key={legalCase.id}>
                 <TableCell className="font-medium">
-                  {processo.nomeCliente}
+                  {legalCase.clientName}
                 </TableCell>
-                <TableCell>{processo.telefone}</TableCell>
+                <TableCell>{legalCase.phone}</TableCell>
                 <TableCell className="font-mono text-xs">
-                  {processo.numeroProcesso}
+                  {legalCase.processNumber}
                 </TableCell>
-                <TableCell>{processo.numeroPasta}</TableCell>
+                <TableCell>{legalCase.folderNumber}</TableCell>
                 <TableCell className="hidden md:table-cell max-w-[200px]">
-                  {processo.observacoes ? (
+                  {legalCase.notes ? (
                     <Tooltip>
                       <TooltipTrigger asChild>
                         <span className="truncate block cursor-default">
-                          {processo.observacoes}
+                          {legalCase.notes}
                         </span>
                       </TooltipTrigger>
                       <TooltipContent
                         side="bottom"
                         className="max-w-xs text-sm"
                       >
-                        {processo.observacoes}
+                        {legalCase.notes}
                       </TooltipContent>
                     </Tooltip>
                   ) : (
@@ -103,8 +103,8 @@ export function ProcessosTable({
                     <Button
                       variant="ghost"
                       size="icon-sm"
-                      onClick={() => onEdit(processo)}
-                      aria-label={`Editar processo de ${processo.nomeCliente}`}
+                      onClick={() => onEdit(legalCase)}
+                      aria-label={`Editar processo de ${legalCase.clientName}`}
                     >
                       <Pencil className="h-4 w-4" />
                     </Button>
@@ -113,7 +113,7 @@ export function ProcessosTable({
                         <Button
                           variant="ghost"
                           size="icon-sm"
-                          aria-label={`Excluir processo de ${processo.nomeCliente}`}
+                          aria-label={`Excluir processo de ${legalCase.clientName}`}
                           className="text-muted-foreground hover:text-destructive"
                         >
                           <Trash2 className="h-4 w-4" />
@@ -124,14 +124,14 @@ export function ProcessosTable({
                           <AlertDialogTitle>Excluir processo?</AlertDialogTitle>
                           <AlertDialogDescription>
                             Tem certeza que deseja excluir o processo de{" "}
-                            <strong>{processo.nomeCliente}</strong>? Esta ação
+                            <strong>{legalCase.clientName}</strong>? Esta ação
                             não pode ser desfeita.
                           </AlertDialogDescription>
                         </AlertDialogHeader>
                         <AlertDialogFooter>
                           <AlertDialogCancel>Cancelar</AlertDialogCancel>
                           <AlertDialogAction
-                            onClick={() => onDelete(processo.id)}
+                            onClick={() => onDelete(legalCase.id)}
                             className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                           >
                             Excluir
@@ -147,5 +147,5 @@ export function ProcessosTable({
         </Table>
       </div>
     </TooltipProvider>
-  )
+  );
 }

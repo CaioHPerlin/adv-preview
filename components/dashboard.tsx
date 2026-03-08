@@ -1,12 +1,11 @@
 "use client";
 
-import { ProcessoFormDialog } from "@/components/processo-form-dialog";
-import { ProcessosCards } from "@/components/processos-cards";
-import { ProcessosTable } from "@/components/processos-table";
+import { CaseCards } from "@/components/case-cards";
+import { CaseFormDialog } from "@/components/case-form-dialog";
+import { CaseTable } from "@/components/case-table";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { mockProcessos } from "@/lib/mock-data";
-import type { Processo } from "@/lib/types";
+import type { Case } from "@/lib/types";
 import {
   LayoutGrid,
   LogOut,
@@ -15,7 +14,7 @@ import {
   Search,
   Table as TableIcon,
 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
 type ViewMode = "table" | "cards";
@@ -25,64 +24,95 @@ interface DashboardProps {
 }
 
 export function Dashboard({ onLogout }: DashboardProps) {
-  const [processos, setProcessos] = useState<Processo[]>(mockProcessos);
+  const [cases, setCases] = useState<Case[]>([]);
   const [search, setSearch] = useState("");
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [editingProcesso, setEditingProcesso] = useState<Processo | null>(null);
+  const [editingCase, setEditingCase] = useState<Case | null>(null);
   const [viewMode, setViewMode] = useState<ViewMode>("cards");
+  const [loading, setLoading] = useState(true);
+
+  const fetchCases = useCallback(async () => {
+    try {
+      const res = await fetch("/api/cases");
+      if (!res.ok) throw new Error("Failed to fetch");
+      const data = await res.json();
+      setCases(data);
+    } catch {
+      toast.error("Erro ao carregar processos.");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchCases();
+  }, [fetchCases]);
 
   const filtered = useMemo(() => {
-    if (!search.trim()) return processos;
+    if (!search.trim()) return cases;
     const term = search.toLowerCase();
-    return processos.filter(
-      (p) =>
-        p.nomeCliente.toLowerCase().includes(term) ||
-        p.telefone.includes(term) ||
-        p.numeroProcesso.toLowerCase().includes(term) ||
-        p.numeroPasta.toLowerCase().includes(term) ||
-        p.observacoes.toLowerCase().includes(term),
+    return cases.filter(
+      (c) =>
+        c.clientName.toLowerCase().includes(term) ||
+        c.phone.includes(term) ||
+        c.processNumber.toLowerCase().includes(term) ||
+        c.folderNumber.toLowerCase().includes(term) ||
+        c.notes.toLowerCase().includes(term),
     );
-  }, [processos, search]);
+  }, [cases, search]);
 
   function handleCreate() {
-    setEditingProcesso(null);
+    setEditingCase(null);
     setDialogOpen(true);
   }
 
-  function handleEdit(processo: Processo) {
-    setEditingProcesso(processo);
+  function handleEdit(legalCase: Case) {
+    setEditingCase(legalCase);
     setDialogOpen(true);
   }
 
-  function handleSave(
-    data: Omit<Processo, "id" | "criadoEm" | "atualizadoEm">,
+  async function handleSave(
+    data: Omit<Case, "id" | "createdAt" | "updatedAt">,
   ) {
-    const now = new Date().toISOString();
-    if (editingProcesso) {
-      setProcessos((prev) =>
-        prev.map((p) =>
-          p.id === editingProcesso.id
-            ? { ...p, ...data, atualizadoEm: now }
-            : p,
-        ),
-      );
-      toast.success("Processo atualizado com sucesso.");
-    } else {
-      const newProcesso: Processo = {
-        ...data,
-        id: crypto.randomUUID(),
-        criadoEm: now,
-        atualizadoEm: now,
-      };
-      setProcessos((prev) => [newProcesso, ...prev]);
-      toast.success("Processo cadastrado com sucesso.");
+    try {
+      if (editingCase) {
+        const res = await fetch(`/api/cases/${editingCase.id}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data),
+        });
+        if (!res.ok) throw new Error();
+        const updated = await res.json();
+        setCases((prev) =>
+          prev.map((c) => (c.id === editingCase.id ? updated : c)),
+        );
+        toast.success("Processo atualizado com sucesso.");
+      } else {
+        const res = await fetch("/api/cases", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data),
+        });
+        if (!res.ok) throw new Error();
+        const created = await res.json();
+        setCases((prev) => [created, ...prev]);
+        toast.success("Processo cadastrado com sucesso.");
+      }
+    } catch {
+      toast.error("Erro ao salvar processo.");
     }
-    setEditingProcesso(null);
+    setEditingCase(null);
   }
 
-  function handleDelete(id: string) {
-    setProcessos((prev) => prev.filter((p) => p.id !== id));
-    toast.success("Processo excluído.");
+  async function handleDelete(id: string) {
+    try {
+      const res = await fetch(`/api/cases/${id}`, { method: "DELETE" });
+      if (!res.ok) throw new Error();
+      setCases((prev) => prev.filter((c) => c.id !== id));
+      toast.success("Processo excluído.");
+    } catch {
+      toast.error("Erro ao excluir processo.");
+    }
   }
 
   return (
@@ -95,7 +125,7 @@ export function Dashboard({ onLogout }: DashboardProps) {
               <Scale className="h-4 w-4 text-primary-foreground" />
             </div>
             <span className="text-sm font-semibold text-foreground tracking-tight">
-              Perlin Adv
+              sistema genérico de processos
             </span>
           </div>
           <Button
@@ -119,8 +149,8 @@ export function Dashboard({ onLogout }: DashboardProps) {
               Processos
             </h1>
             <p className="text-sm text-muted-foreground mt-0.5">
-              {processos.length}{" "}
-              {processos.length === 1
+              {cases.length}{" "}
+              {cases.length === 1
                 ? "processo cadastrado"
                 : "processos cadastrados"}
             </p>
@@ -162,22 +192,26 @@ export function Dashboard({ onLogout }: DashboardProps) {
         </div>
 
         {/* Content */}
-        {viewMode === "table" ? (
-          <ProcessosTable
-            processos={filtered}
+        {loading ? (
+          <div className="flex items-center justify-center py-16">
+            <p className="text-sm text-muted-foreground">Carregando...</p>
+          </div>
+        ) : viewMode === "table" ? (
+          <CaseTable
+            cases={filtered}
             onEdit={handleEdit}
             onDelete={handleDelete}
           />
         ) : (
-          <ProcessosCards
-            processos={filtered}
+          <CaseCards
+            cases={filtered}
             onEdit={handleEdit}
             onDelete={handleDelete}
           />
         )}
 
         {/* Search feedback */}
-        {search && filtered.length === 0 && processos.length > 0 && (
+        {search && filtered.length === 0 && cases.length > 0 && (
           <div className="mt-4 text-center">
             <p className="text-sm text-muted-foreground">
               Nenhum resultado para "{search}".
@@ -195,10 +229,10 @@ export function Dashboard({ onLogout }: DashboardProps) {
       </main>
 
       {/* Form Dialog */}
-      <ProcessoFormDialog
+      <CaseFormDialog
         open={dialogOpen}
         onOpenChange={setDialogOpen}
-        processo={editingProcesso}
+        legalCase={editingCase}
         onSave={handleSave}
       />
     </div>
