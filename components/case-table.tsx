@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import {
   AlertDialog,
@@ -10,8 +10,8 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
-import { Button } from "@/components/ui/button";
+} from '@/components/ui/alert-dialog';
+import { Button } from '@/components/ui/button';
 import {
   Table,
   TableBody,
@@ -19,15 +19,15 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/ui/table";
+} from '@/components/ui/table';
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from "@/components/ui/tooltip";
-import type { Case } from "@/lib/types";
-import { FileText, Pencil, Trash2 } from "lucide-react";
+} from '@/components/ui/tooltip';
+import type { Case } from '@/lib/types';
+import { FileText, Pencil, Trash2 } from 'lucide-react';
 
 interface CaseTableProps {
   cases: Case[];
@@ -123,7 +123,7 @@ export function CaseTable({ cases, onEdit, onDelete }: CaseTableProps) {
                         <AlertDialogHeader>
                           <AlertDialogTitle>Excluir processo?</AlertDialogTitle>
                           <AlertDialogDescription>
-                            Tem certeza que deseja excluir o processo de{" "}
+                            Tem certeza que deseja excluir o processo de{' '}
                             <strong>{legalCase.clientName}</strong>? Esta ação
                             não pode ser desfeita.
                           </AlertDialogDescription>

@@ -1,11 +1,11 @@
-"use client";
+'use client';
 
-import { CaseCards } from "@/components/case-cards";
-import { CaseFormDialog } from "@/components/case-form-dialog";
-import { CaseTable } from "@/components/case-table";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import type { Case } from "@/lib/types";
+import { CaseCards } from '@/components/case-cards';
+import { CaseFormDialog } from '@/components/case-form-dialog';
+import { CaseTable } from '@/components/case-table';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import type { Case } from '@/lib/types';
 import {
   LayoutGrid,
   LogOut,
@@ -13,11 +13,11 @@ import {
   Scale,
   Search,
   Table as TableIcon,
-} from "lucide-react";
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { toast } from "sonner";
+} from 'lucide-react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { toast } from 'sonner';
 
-type ViewMode = "table" | "cards";
+type ViewMode = 'table' | 'cards';
 
 interface DashboardProps {
   onLogout: () => void;
@@ -25,20 +25,20 @@ interface DashboardProps {
 
 export function Dashboard({ onLogout }: DashboardProps) {
   const [cases, setCases] = useState<Case[]>([]);
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState('');
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingCase, setEditingCase] = useState<Case | null>(null);
-  const [viewMode, setViewMode] = useState<ViewMode>("cards");
+  const [viewMode, setViewMode] = useState<ViewMode>('cards');
   const [loading, setLoading] = useState(true);
 
   const fetchCases = useCallback(async () => {
     try {
-      const res = await fetch("/api/cases");
-      if (!res.ok) throw new Error("Failed to fetch");
+      const res = await fetch('/api/cases');
+      if (!res.ok) throw new Error('Failed to fetch');
       const data = await res.json();
       setCases(data);
     } catch {
-      toast.error("Erro ao carregar processos.");
+      toast.error('Erro ao carregar processos.');
     } finally {
       setLoading(false);
     }
@@ -72,13 +72,13 @@ export function Dashboard({ onLogout }: DashboardProps) {
   }
 
   async function handleSave(
-    data: Omit<Case, "id" | "createdAt" | "updatedAt">,
+    data: Omit<Case, 'id' | 'createdAt' | 'updatedAt'>,
   ) {
     try {
       if (editingCase) {
         const res = await fetch(`/api/cases/${editingCase.id}`, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(data),
         });
         if (!res.ok) throw new Error();
@@ -86,32 +86,32 @@ export function Dashboard({ onLogout }: DashboardProps) {
         setCases((prev) =>
           prev.map((c) => (c.id === editingCase.id ? updated : c)),
         );
-        toast.success("Processo atualizado com sucesso.");
+        toast.success('Processo atualizado com sucesso.');
       } else {
-        const res = await fetch("/api/cases", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
+        const res = await fetch('/api/cases', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(data),
         });
         if (!res.ok) throw new Error();
         const created = await res.json();
         setCases((prev) => [created, ...prev]);
-        toast.success("Processo cadastrado com sucesso.");
+        toast.success('Processo cadastrado com sucesso.');
       }
     } catch {
-      toast.error("Erro ao salvar processo.");
+      toast.error('Erro ao salvar processo.');
     }
     setEditingCase(null);
   }
 
   async function handleDelete(id: string) {
     try {
-      const res = await fetch(`/api/cases/${id}`, { method: "DELETE" });
+      const res = await fetch(`/api/cases/${id}`, { method: 'DELETE' });
       if (!res.ok) throw new Error();
       setCases((prev) => prev.filter((c) => c.id !== id));
-      toast.success("Processo excluído.");
+      toast.success('Processo excluído.');
     } catch {
-      toast.error("Erro ao excluir processo.");
+      toast.error('Erro ao excluir processo.');
     }
   }
 
@@ -149,10 +149,10 @@ export function Dashboard({ onLogout }: DashboardProps) {
               Processos
             </h1>
             <p className="text-sm text-muted-foreground mt-0.5">
-              {cases.length}{" "}
+              {cases.length}{' '}
               {cases.length === 1
-                ? "processo cadastrado"
-                : "processos cadastrados"}
+                ? 'processo cadastrado'
+                : 'processos cadastrados'}
             </p>
           </div>
           <div className="flex items-center gap-3">
@@ -167,17 +167,17 @@ export function Dashboard({ onLogout }: DashboardProps) {
             </div>
             <div className="hidden sm:flex items-center rounded-md border bg-muted/30 p-0.5">
               <Button
-                variant={viewMode === "cards" ? "secondary" : "ghost"}
+                variant={viewMode === 'cards' ? 'secondary' : 'ghost'}
                 size="icon-sm"
-                onClick={() => setViewMode("cards")}
+                onClick={() => setViewMode('cards')}
                 aria-label="Visualização em cards"
               >
                 <LayoutGrid className="h-4 w-4" />
               </Button>
               <Button
-                variant={viewMode === "table" ? "secondary" : "ghost"}
+                variant={viewMode === 'table' ? 'secondary' : 'ghost'}
                 size="icon-sm"
-                onClick={() => setViewMode("table")}
+                onClick={() => setViewMode('table')}
                 aria-label="Visualização em tabela"
               >
                 <TableIcon className="h-4 w-4" />
@@ -196,7 +196,7 @@ export function Dashboard({ onLogout }: DashboardProps) {
           <div className="flex items-center justify-center py-16">
             <p className="text-sm text-muted-foreground">Carregando...</p>
           </div>
-        ) : viewMode === "table" ? (
+        ) : viewMode === 'table' ? (
           <CaseTable
             cases={filtered}
             onEdit={handleEdit}
@@ -219,7 +219,7 @@ export function Dashboard({ onLogout }: DashboardProps) {
             <Button
               variant="link"
               size="sm"
-              onClick={() => setSearch("")}
+              onClick={() => setSearch('')}
               className="mt-1"
             >
               Limpar busca

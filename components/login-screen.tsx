@@ -1,24 +1,24 @@
-"use client";
+'use client';
 
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Scale } from "lucide-react";
-import { useState } from "react";
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Scale } from 'lucide-react';
+import { useState } from 'react';
 
 interface LoginScreenProps {
   onLogin: () => void;
 }
 
 export function LoginScreen({ onLogin }: LoginScreenProps) {
-  const [email, setEmail] = useState("");
-  const [senha, setSenha] = useState("");
-  const [error, setError] = useState("");
+  const [email, setEmail] = useState('');
+  const [senha, setSenha] = useState('');
+  const [error, setError] = useState('');
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!email || !senha) {
-      setError("Preencha todos os campos.");
+      setError('Preencha todos os campos.');
       return;
     }
     // Frontend-only: accept any credentials
@@ -50,7 +50,7 @@ export function LoginScreen({ onLogin }: LoginScreenProps) {
               value={email}
               onChange={(e) => {
                 setEmail(e.target.value);
-                setError("");
+                setError('');
               }}
               autoComplete="email"
             />
@@ -64,7 +64,7 @@ export function LoginScreen({ onLogin }: LoginScreenProps) {
               value={senha}
               onChange={(e) => {
                 setSenha(e.target.value);
-                setError("");
+                setError('');
               }}
               autoComplete="current-password"
             />

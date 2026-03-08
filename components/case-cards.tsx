@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import {
   AlertDialog,
@@ -10,11 +10,11 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import type { Case } from "@/lib/types";
+} from '@/components/ui/alert-dialog';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import type { Case } from '@/lib/types';
 import {
   FileText,
   FolderOpen,
@@ -22,7 +22,7 @@ import {
   Pencil,
   Phone,
   Trash2,
-} from "lucide-react";
+} from 'lucide-react';
 
 interface CaseCardsProps {
   cases: Case[];
@@ -87,7 +87,7 @@ export function CaseCards({ cases, onEdit, onDelete }: CaseCardsProps) {
                     <AlertDialogHeader>
                       <AlertDialogTitle>Excluir processo?</AlertDialogTitle>
                       <AlertDialogDescription>
-                        Tem certeza que deseja excluir o processo de{" "}
+                        Tem certeza que deseja excluir o processo de{' '}
                         <strong>{legalCase.clientName}</strong>? Esta ação não
                         pode ser desfeita.
                       </AlertDialogDescription>
@@ -142,12 +142,12 @@ export function CaseCards({ cases, onEdit, onDelete }: CaseCardsProps) {
 
             <div className="flex items-center justify-between border-t pt-2">
               <Badge variant="secondary" className="text-[10px] font-normal">
-                Criado em{" "}
-                {new Date(legalCase.createdAt).toLocaleDateString("pt-BR")}
+                Criado em{' '}
+                {new Date(legalCase.createdAt).toLocaleDateString('pt-BR')}
               </Badge>
               <span className="text-[10px] text-muted-foreground">
-                Atualizado{" "}
-                {new Date(legalCase.updatedAt).toLocaleDateString("pt-BR")}
+                Atualizado{' '}
+                {new Date(legalCase.updatedAt).toLocaleDateString('pt-BR')}
               </span>
             </div>
           </CardContent>
