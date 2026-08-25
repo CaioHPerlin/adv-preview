@@ -1,12 +1,13 @@
 "use client";
 
-import { ProcessoFormDialog } from "@/components/processo-form-dialog";
-import { ProcessosCards } from "@/components/processos-cards";
-import { ProcessosTable } from "@/components/processos-table";
+import { ProcessoFormDialog } from "@/components/processos/form-dialog";
+import { ProcessosCards } from "@/components/processos/cards";
+import { ProcessosTable } from "@/components/processos/table";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { mockProcessos } from "@/lib/mock-data";
-import type { Processo } from "@/lib/types";
+import { createProcesso, deleteProcesso, listProcessos, updateProcesso } from "@/lib/processos/queries";
+import type { Processo, ProcessoInput } from "@/lib/processos/types";
+import { signOut } from "@/lib/supabase/auth";
 import {
   LayoutGrid,
   LogOut,
@@ -15,21 +16,27 @@ import {
   Search,
   Table as TableIcon,
 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
 type ViewMode = "table" | "cards";
 
-interface DashboardProps {
-  onLogout: () => void;
-}
-
-export function Dashboard({ onLogout }: DashboardProps) {
-  const [processos, setProcessos] = useState<Processo[]>(mockProcessos);
+export function Dashboard() {
+  const [processos, setProcessos] = useState<Processo[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingProcesso, setEditingProcesso] = useState<Processo | null>(null);
   const [viewMode, setViewMode] = useState<ViewMode>("cards");
+
+  useEffect(() => {
+    let active = true;
+    listProcessos()
+      .then((items) => active && setProcessos(items))
+      .catch(() => active && toast.error("Não foi possível carregar os processos."))
+      .finally(() => active && setIsLoading(false));
+    return () => { active = false; };
+  }, []);
 
   const filtered = useMemo(() => {
     if (!search.trim()) return processos;
@@ -54,35 +61,37 @@ export function Dashboard({ onLogout }: DashboardProps) {
     setDialogOpen(true);
   }
 
-  function handleSave(
-    data: Omit<Processo, "id" | "criadoEm" | "atualizadoEm">,
-  ) {
-    const now = new Date().toISOString();
-    if (editingProcesso) {
-      setProcessos((prev) =>
-        prev.map((p) =>
-          p.id === editingProcesso.id
-            ? { ...p, ...data, atualizadoEm: now }
-            : p,
-        ),
-      );
-      toast.success("Processo atualizado com sucesso.");
-    } else {
-      const newProcesso: Processo = {
-        ...data,
-        id: crypto.randomUUID(),
-        criadoEm: now,
-        atualizadoEm: now,
-      };
-      setProcessos((prev) => [newProcesso, ...prev]);
-      toast.success("Processo cadastrado com sucesso.");
+  async function handleSave(data: ProcessoInput) {
+    try {
+      if (editingProcesso) {
+        const updated = await updateProcesso(editingProcesso.id, data);
+        setProcessos((prev) => prev.map((item) => item.id === updated.id ? updated : item));
+        toast.success("Processo atualizado com sucesso.");
+      } else {
+        const created = await createProcesso(data);
+        setProcessos((prev) => [created, ...prev]);
+        toast.success("Processo cadastrado com sucesso.");
+      }
+      setEditingProcesso(null);
+    } catch {
+      toast.error("Não foi possível salvar o processo.");
+      throw new Error("Não foi possível salvar o processo.");
     }
-    setEditingProcesso(null);
   }
 
-  function handleDelete(id: string) {
-    setProcessos((prev) => prev.filter((p) => p.id !== id));
-    toast.success("Processo excluído.");
+  async function handleDelete(id: string) {
+    try {
+      await deleteProcesso(id);
+      setProcessos((prev) => prev.filter((item) => item.id !== id));
+      toast.success("Processo excluído.");
+    } catch {
+      toast.error("Não foi possível excluir o processo.");
+    }
+  }
+
+  async function handleLogout() {
+    const { error } = await signOut();
+    if (error) toast.error("Não foi possível encerrar a sessão.");
   }
 
   return (
@@ -101,7 +110,7 @@ export function Dashboard({ onLogout }: DashboardProps) {
           <Button
             variant="ghost"
             size="sm"
-            onClick={onLogout}
+            onClick={() => void handleLogout()}
             className="text-muted-foreground"
           >
             <LogOut className="h-4 w-4" />
@@ -162,7 +171,9 @@ export function Dashboard({ onLogout }: DashboardProps) {
         </div>
 
         {/* Content */}
-        {viewMode === "table" ? (
+        {isLoading ? (
+          <div className="py-16 text-center text-sm text-muted-foreground">Carregando processos...</div>
+        ) : viewMode === "table" ? (
           <ProcessosTable
             processos={filtered}
             onEdit={handleEdit}
@@ -180,7 +191,7 @@ export function Dashboard({ onLogout }: DashboardProps) {
         {search && filtered.length === 0 && processos.length > 0 && (
           <div className="mt-4 text-center">
             <p className="text-sm text-muted-foreground">
-              Nenhum resultado para "{search}".
+              Nenhum resultado para &quot;{search}&quot;.
             </p>
             <Button
               variant="link"
@@ -196,6 +207,7 @@ export function Dashboard({ onLogout }: DashboardProps) {
 
       {/* Form Dialog */}
       <ProcessoFormDialog
+        key={`${editingProcesso?.id ?? "new"}-${dialogOpen}`}
         open={dialogOpen}
         onOpenChange={setDialogOpen}
         processo={editingProcesso}

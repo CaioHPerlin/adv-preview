@@ -27,12 +27,12 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip"
-import type { Processo } from "@/lib/types"
+import type { Processo } from "@/lib/processos/types"
 
 interface ProcessosTableProps {
   processos: Processo[]
   onEdit: (processo: Processo) => void
-  onDelete: (id: string) => void
+  onDelete: (id: string) => Promise<void>
 }
 
 export function ProcessosTable({
@@ -48,7 +48,7 @@ export function ProcessosTable({
           Nenhum processo cadastrado
         </p>
         <p className="text-xs text-muted-foreground mt-1">
-          Clique em "Novo Processo" para começar.
+          Clique em &quot;Novo Processo&quot; para começar.
         </p>
       </div>
     )
@@ -131,7 +131,7 @@ export function ProcessosTable({
                         <AlertDialogFooter>
                           <AlertDialogCancel>Cancelar</AlertDialogCancel>
                           <AlertDialogAction
-                            onClick={() => onDelete(processo.id)}
+                            onClick={() => void onDelete(processo.id)}
                             className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                           >
                             Excluir

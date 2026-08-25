@@ -14,7 +14,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import type { Processo } from "@/lib/types";
+import type { Processo } from "@/lib/processos/types";
 import {
   FileText,
   FolderOpen,
@@ -27,7 +27,7 @@ import {
 interface ProcessosCardsProps {
   processos: Processo[];
   onEdit: (processo: Processo) => void;
-  onDelete: (id: string) => void;
+  onDelete: (id: string) => Promise<void>;
 }
 
 export function ProcessosCards({
@@ -99,7 +99,7 @@ export function ProcessosCards({
                     <AlertDialogFooter>
                       <AlertDialogCancel>Cancelar</AlertDialogCancel>
                       <AlertDialogAction
-                        onClick={() => onDelete(processo.id)}
+                        onClick={() => void onDelete(processo.id)}
                         className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                       >
                         Excluir

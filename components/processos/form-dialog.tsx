@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, type FormEvent } from "react"
 import {
   Dialog,
   DialogContent,
@@ -13,13 +13,14 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
-import type { Processo } from "@/lib/types"
+import type { Processo, ProcessoInput } from "@/lib/processos/types"
+import { normalizePhone, validateProcessoInput, type ProcessoValidationErrors } from "@/lib/processos/validation"
 
 interface ProcessoFormDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   processo: Processo | null
-  onSave: (data: Omit<Processo, "id" | "criadoEm" | "atualizadoEm">) => void
+  onSave: (data: ProcessoInput) => Promise<void>
 }
 
 export function ProcessoFormDialog({
@@ -28,68 +29,34 @@ export function ProcessoFormDialog({
   processo,
   onSave,
 }: ProcessoFormDialogProps) {
-  const [nomeCliente, setNomeCliente] = useState("")
-  const [telefone, setTelefone] = useState("")
-  const [numeroProcesso, setNumeroProcesso] = useState("")
-  const [numeroPasta, setNumeroPasta] = useState("")
-  const [observacoes, setObservacoes] = useState("")
-  const [errors, setErrors] = useState<Record<string, string>>({})
+  const [nomeCliente, setNomeCliente] = useState(processo?.nomeCliente ?? "")
+  const [telefone, setTelefone] = useState(processo?.telefone ?? "")
+  const [numeroProcesso, setNumeroProcesso] = useState(processo?.numeroProcesso ?? "")
+  const [numeroPasta, setNumeroPasta] = useState(processo?.numeroPasta ?? "")
+  const [observacoes, setObservacoes] = useState(processo?.observacoes ?? "")
+  const [errors, setErrors] = useState<ProcessoValidationErrors>({})
+  const [isSaving, setIsSaving] = useState(false)
 
   const isEditing = !!processo
 
-  useEffect(() => {
-    if (processo) {
-      setNomeCliente(processo.nomeCliente)
-      setTelefone(processo.telefone)
-      setNumeroProcesso(processo.numeroProcesso)
-      setNumeroPasta(processo.numeroPasta)
-      setObservacoes(processo.observacoes)
-    } else {
-      setNomeCliente("")
-      setTelefone("")
-      setNumeroProcesso("")
-      setNumeroPasta("")
-      setObservacoes("")
-    }
-    setErrors({})
-  }, [processo, open])
-
-  function formatPhone(value: string) {
-    const digits = value.replace(/\D/g, "")
-    if (digits.length <= 2) return digits.length ? `(${digits}` : ""
-    if (digits.length <= 7)
-      return `(${digits.slice(0, 2)}) ${digits.slice(2)}`
-    if (digits.length <= 11)
-      return `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}`
-    return `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7, 11)}`
-  }
-
   function handlePhoneChange(value: string) {
-    setTelefone(formatPhone(value))
+    setTelefone(normalizePhone(value))
     setErrors((prev) => ({ ...prev, telefone: "" }))
   }
 
-  function validate() {
-    const newErrors: Record<string, string> = {}
-    if (!nomeCliente.trim()) newErrors.nomeCliente = "Nome do cliente é obrigatório"
-    if (!telefone.trim()) newErrors.telefone = "Telefone é obrigatório"
-    if (!numeroProcesso.trim()) newErrors.numeroProcesso = "Número do processo é obrigatório"
-    if (!numeroPasta.trim()) newErrors.numeroPasta = "Número da pasta é obrigatório"
-    setErrors(newErrors)
-    return Object.keys(newErrors).length === 0
-  }
-
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    if (!validate()) return
-    onSave({
-      nomeCliente: nomeCliente.trim(),
-      telefone: telefone.trim(),
-      numeroProcesso: numeroProcesso.trim(),
-      numeroPasta: numeroPasta.trim(),
-      observacoes: observacoes.trim(),
-    })
-    onOpenChange(false)
+    const data = { nomeCliente, telefone, numeroProcesso, numeroPasta, observacoes }
+    const newErrors = validateProcessoInput(data)
+    setErrors(newErrors)
+    if (Object.keys(newErrors).length > 0) return
+    setIsSaving(true)
+    try {
+      await onSave(data)
+      onOpenChange(false)
+    } finally {
+      setIsSaving(false)
+    }
   }
 
   return (
@@ -188,12 +155,12 @@ export function ProcessoFormDialog({
             <Button
               type="button"
               variant="outline"
-              onClick={() => onOpenChange(false)}
+              onClick={() => onOpenChange(false)} disabled={isSaving}
             >
               Cancelar
             </Button>
-            <Button type="submit">
-              {isEditing ? "Salvar Alterações" : "Cadastrar"}
+            <Button type="submit" disabled={isSaving}>
+              {isSaving ? "Salvando..." : isEditing ? "Salvar Alterações" : "Cadastrar"}
             </Button>
           </DialogFooter>
         </form>
