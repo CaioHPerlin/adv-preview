@@ -1,15 +1,5 @@
-"use client"
+"use client";
 
-import { Pencil, Trash2, FileText } from "lucide-react"
-import { Button } from "@/components/ui/button"
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -20,19 +10,29 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from "@/components/ui/alert-dialog"
+} from "@/components/ui/alert-dialog";
+import { Button } from "@/components/ui/button";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from "@/components/ui/tooltip"
-import type { Processo } from "@/lib/processos/types"
+} from "@/components/ui/tooltip";
+import type { Processo } from "@/lib/processos/types";
+import { FileText, Pencil, Trash2 } from "lucide-react";
 
 interface ProcessosTableProps {
-  processos: Processo[]
-  onEdit: (processo: Processo) => void
-  onDelete: (id: string) => Promise<void>
+  processos: Processo[];
+  onEdit: (processo: Processo) => void;
+  onDelete: (id: string) => Promise<void>;
 }
 
 export function ProcessosTable({
@@ -51,7 +51,7 @@ export function ProcessosTable({
           Clique em &quot;Novo Processo&quot; para começar.
         </p>
       </div>
-    )
+    );
   }
 
   return (
@@ -64,8 +64,12 @@ export function ProcessosTable({
               <TableHead className="font-semibold">Telefone</TableHead>
               <TableHead className="font-semibold">N. do Processo</TableHead>
               <TableHead className="font-semibold">N. da Pasta</TableHead>
-              <TableHead className="font-semibold hidden md:table-cell">Observações</TableHead>
-              <TableHead className="font-semibold text-right w-[100px]">Ações</TableHead>
+              <TableHead className="font-semibold hidden md:table-cell">
+                Observações
+              </TableHead>
+              <TableHead className="font-semibold text-right w-[100px]">
+                Ações
+              </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -132,7 +136,7 @@ export function ProcessosTable({
                           <AlertDialogCancel>Cancelar</AlertDialogCancel>
                           <AlertDialogAction
                             onClick={() => void onDelete(processo.id)}
-                            className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                            className="bg-destructive text-white hover:bg-destructive/90"
                           >
                             Excluir
                           </AlertDialogAction>
@@ -147,5 +151,5 @@ export function ProcessosTable({
         </Table>
       </div>
     </TooltipProvider>
-  )
+  );
 }

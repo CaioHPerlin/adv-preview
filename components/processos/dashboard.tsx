@@ -1,11 +1,16 @@
 "use client";
 
-import { ProcessoFormDialog } from "@/components/processos/form-dialog";
 import { ProcessosCards } from "@/components/processos/cards";
+import { ProcessoFormDialog } from "@/components/processos/form-dialog";
 import { ProcessosTable } from "@/components/processos/table";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { createProcesso, deleteProcesso, listProcessos, updateProcesso } from "@/lib/processos/queries";
+import {
+  createProcesso,
+  deleteProcesso,
+  listProcessos,
+  updateProcesso,
+} from "@/lib/processos/queries";
 import type { Processo, ProcessoInput } from "@/lib/processos/types";
 import { signOut } from "@/lib/supabase/auth";
 import {
@@ -33,9 +38,13 @@ export function Dashboard() {
     let active = true;
     listProcessos()
       .then((items) => active && setProcessos(items))
-      .catch(() => active && toast.error("Não foi possível carregar os processos."))
+      .catch(
+        () => active && toast.error("Não foi possível carregar os processos."),
+      )
       .finally(() => active && setIsLoading(false));
-    return () => { active = false; };
+    return () => {
+      active = false;
+    };
   }, []);
 
   const filtered = useMemo(() => {
@@ -65,7 +74,9 @@ export function Dashboard() {
     try {
       if (editingProcesso) {
         const updated = await updateProcesso(editingProcesso.id, data);
-        setProcessos((prev) => prev.map((item) => item.id === updated.id ? updated : item));
+        setProcessos((prev) =>
+          prev.map((item) => (item.id === updated.id ? updated : item)),
+        );
         toast.success("Processo atualizado com sucesso.");
       } else {
         const created = await createProcesso(data);
@@ -104,7 +115,7 @@ export function Dashboard() {
               <Scale className="h-4 w-4 text-primary-foreground" />
             </div>
             <span className="text-sm font-semibold text-foreground tracking-tight">
-              Perlin Adv
+              Alexandre Lobo
             </span>
           </div>
           <Button
@@ -172,7 +183,9 @@ export function Dashboard() {
 
         {/* Content */}
         {isLoading ? (
-          <div className="py-16 text-center text-sm text-muted-foreground">Carregando processos...</div>
+          <div className="py-16 text-center text-sm text-muted-foreground">
+            Carregando processos...
+          </div>
         ) : viewMode === "table" ? (
           <ProcessosTable
             processos={filtered}
